@@ -1,30 +1,39 @@
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Navbar from "./navbar";
+import Home from './home.js';
+// import Men from "./men.js";  
+import Login from "./login.js";
+import Tshirts from "./tshirts.js";
+import Shirts from "./shirts.js";
+import Jeans from "./jeans.js";
+import Category from "./category.js";
+import Subcategory from "./subcategory.js";
+import Seller from "./seller.js";
 
-import './App.css';
-import Navbar from './Navbar';
-import Home from './Home';
-import Courses from './courses'
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import Login from'./login.js';
-import Registration from './registration.js';
-import Contact from './contact.js';
-import Instructor from './instructor.js';
-
-function App() {
+export default function App() {
   return (
-    <div>
-      <BrowserRouter>
-    <Navbar/>
-    <Routes>
-      <Route path ="/" element={<Home/>}></Route>
-      <Route path ="Courses" element={<Courses/>}></Route>
-      <Route path ="Login" element={<Login/>}></Route>
-      <Route path ="Registration" element={<Registration/>}></Route>
-      <Route path ="Contact" element={<Contact/>}></Route>
-      <Route path ="Instructor" element={<Instructor/>}></Route>
-    </Routes>
-    </BrowserRouter>
-    </div>
+    <Router>
+      <Navbar />
+      <Routes>
+        {/* Home */}
+        <Route path="/" element={<Home/>}/>
+
+        {/* Main MEN page */}
+        {/* <Route path="/men" element={<Men/>} /> */}
+
+        {/* Sub-routes under MEN */}
+        <Route path="men/t-shirts" element={<Tshirts/>} />
+        <Route path="/men/shirts" element={<Shirts/>} />
+        <Route path="/men/jeans" element={<Jeans/>} />
+
+        {/* Login */}
+        <Route path="/login"  element={<Login/>}/>
+       {/* master */}
+        <Route path="master/category"  element={<Category/>}/>
+        <Route path="master/sub-category"  element={<Subcategory/>}/>
+        {/* seller */}
+        <Route path="/seller"  element={<Seller/>}/>
+      </Routes>
+    </Router>
   );
 }
-
-export default App;

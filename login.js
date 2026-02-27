@@ -1,209 +1,218 @@
-import { Button, Dialog, DialogTitle, TextField,DialogContent, DialogActions } from '@mui/material';
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { useState } from 'react';
-import './login.css';
-import { Link } from 'react-router-dom';
-import IconButton from '@mui/material/IconButton';
-import { MdEmail } from "react-icons/md";
-import FacebookIcon from '@mui/icons-material/Facebook';
-import TwitterIcon from '@mui/icons-material/Twitter';
-import InstagramIcon from '@mui/icons-material/Instagram';
-import YouTubeIcon from '@mui/icons-material/YouTube'; 
+import React, { useState } from "react";
+import {
+  TextField,
+  Button,
+  Paper,
+  Typography,
+  Tabs,
+  Tab,
+  Box,
+  Container,
+} from "@mui/material";
 
+export default function AuthPage() {
+  const [tab, setTab] = useState(0);
+  const [loginData, setLoginData] = useState({ email: "", password: "" });
+  const [signupData, setSignupData] = useState({
+    username: "",
+    email: "",
+    password: "",
+    contact: "",
+    role:'user'
+  });
+  const [errors, setErrors] = useState({});
 
-export default function Login() {
-  const [formData, setFormData] = useState({ email: '', password: '' });
-  const [formErrors, setFormErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
-
-  const validateField = (name, value) => {
-    let error = '';
-    if (name === 'email') {
-      if (!value) error = 'Email is required';
-      else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) error = 'Invalid email format';
-    } else if (name === 'password') {
-      if (!value) error = 'Password is required';
-      else if (value.length < 6) error = 'Password must be at least 6 characters';
-    }
-    return error;
-  };
- const [dialogOpen, setDialogOpen] = useState(false);
-  const validateForm = () => {
-    const errors = {};
-    Object.entries(formData).forEach(([key, value]) => {
-      const error = validateField(key, value);
-      if (error) errors[key] = error;
-    });
-    return errors;
-  };
-
-  const handleChange = (e) => {
+  const handleChange = (e, type) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-
-    // Live error cleanup after submit
-    if (submitted) {
-      setFormErrors((prev) => ({
-        ...prev,
-        [name]: validateField(name, value)
-      }));
+    if (type === "login") {
+      setLoginData({ ...loginData, [name]: value });
+    } else {
+      setSignupData({ ...signupData, [name]: value });
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSubmitted(true);
+  const validate = (type) => {
+    let newErrors = {};
 
-    const errors = validateForm();
-    setFormErrors(errors);
+    if (type === "login") {
+      if (!loginData.email) {
+        newErrors.email = "Email is required";
+      } else if (!loginData.email.includes("@")) {
+        newErrors.email = "Enter a valid email address";
+      }
 
-    if (Object.keys(errors).length === 0) {
-      console.log('Logging in with:', formData);
-      // Perform login action here (e.g., API call)
-      setDialogOpen(true);
-      setFormData({ email: '', password: '' });
-      setSubmitted(false);
+      if (!loginData.password) {
+        newErrors.password = "Password is required";
+      }
+    } else {
+      if (!signupData.username) newErrors.username = "Username is required";
+
+      if (!signupData.email) {
+        newErrors.email = "Email is required";
+      } else if (!signupData.email.includes("@")) {
+        newErrors.email = "Enter a valid email address";
+      }
+
+      if (!signupData.password) newErrors.password = "Password is required";
+
+      if (!signupData.contact) {
+        newErrors.contact = "Contact number is required";
+      } else if (!/^[0-9]{10}$/.test(signupData.contact)) {
+        newErrors.contact = "Contact number must be 10 digits";
+      }
     }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
   };
-    const handleCloseDialog = () => {
-    setDialogOpen(false);
-    
+
+  const handleSubmit = (type) => {
+    if (validate(type)) {
+      alert(type === "login" ? "Login Successful!" : "Signup Successful!");
+
+      // Reset the forms after successful submit
+      setLoginData({ email: "", password: "" });
+      setSignupData({ username: "", email: "", password: "", contact: "" });
+      setErrors({});
+    }
   };
 
   return (
-    <div>
-      <img
-        src="https://account.localiq.com/static/media/logo-localiq.42244804.svg"
-        alt="logo"
-        height={70}
-        width={150}
-        style={{ marginLeft: '700px',marginTop:'-50px' }}
-      />
-      <div style={{ display: 'flex' }}>
-        <img
-          src="loginimg.jpg"
-          alt="login visual"
-          height="480"
-          width="400"
-          style={{  marginLeft: '350px' }}
-        />
+    <Container maxWidth="sm" style={{ marginTop: "50px" }}>
+      <Paper
+        elevation={6}
+        style={{ padding: "20px", borderRadius: "20px" }}
+        className="w-full"
+      >
+        <Tabs
+          value={tab}
+          onChange={(e, newValue) => setTab(newValue)}
+          variant="fullWidth"
+          indicatorColor="primary"
+          textColor="primary"
+        >
+          <Tab label="Login" />
+          <Tab label="Sign Up" />
+        </Tabs>
 
-        <div id="demo">
-          <form noValidate onSubmit={handleSubmit}>
-            <AccountCircleIcon
-              style={{ height: '80px', width: '50px', marginLeft: '130px' }}
-            />
-            <h2 style={{ marginLeft: '130px' }}>Login</h2>
-
+        {/* Login Form */}
+        {tab === 0 && (
+          <Box className="p-4">
+            <Typography variant="h5" className="mb-4 text-center font-bold">
+              Login
+            </Typography>
             <TextField
+              label="Email"
               name="email"
-              label="Email *"
-              type="email"
-              variant="outlined"
-              style={{ marginTop: '20px', marginLeft: '30px', width: '300px' }}
-              value={formData.email}
-              onChange={handleChange}
-              error={Boolean(formErrors.email)}
-              helperText={formErrors.email}
+              fullWidth
+              margin="normal"
+              value={loginData.email}
+              onChange={(e) => handleChange(e, "login")}
+              error={!!errors.email}
+              helperText={errors.email}
             />
-
             <TextField
+              label="Password"
               name="password"
-              label="Password *"
               type="password"
-              variant="outlined"
-              style={{ marginTop: '30px', marginLeft: '30px', width: '300px' }}
-              value={formData.password}
-              onChange={handleChange}
-              error={Boolean(formErrors.password)}
-              helperText={formErrors.password}
+              fullWidth
+              margin="normal"
+              value={loginData.password}
+              onChange={(e) => handleChange(e, "login")}
+              error={!!errors.password}
+              helperText={errors.password}
             />
-
             <Button
               variant="contained"
-              type="submit"
-              style={{
-                marginTop: '40px',
-                marginLeft: '30px',
-                width: '300px'
-              }}
+              color="primary"
+              fullWidth
+              style={{ marginTop: "20px" }}
+              onClick={() => handleSubmit("login")}
             >
               Login
             </Button>
-          </form>
+            <Typography
+              variant="body2"
+              align="center"
+              style={{ marginTop: "15px" }}
+            >
+              Don’t have an account?{" "}
+              <Button variant="text" onClick={() => setTab(1)}>
+                Sign Up
+              </Button>
+            </Typography>
+          </Box>
+        )}
 
-          <div>
-            <a href="/Registration" style={{ color: 'rgb(8, 161, 250)', textDecoration:'none' }}>
-              <p style={{ marginLeft: '65px' }}>
-                Don't have an account? Sign up…
-              </p>
-            </a>
-            {/* Success Dialog */}
-                  <Dialog  open={dialogOpen} onClose={handleCloseDialog}>
-                    <DialogTitle >Login successful</DialogTitle>
-                    <DialogContent >
-                      You have successfully Login..!
-                    </DialogContent >
-                    <DialogActions>
-                      <Button onClick={handleCloseDialog} autoFocus>
-                        OK
-                      </Button>
-                    </DialogActions>
-                  </Dialog>
-          </div>
-        </div>
-      </div>
-
-
-      <div id="end">
-              <div className="footer-logo-section">
-                <img src="https://account.localiq.com/static/media/logo-localiq.42244804.svg" alt="logo" />
-                <p>Cloud Technologies Transform your business<br/>a leading force in innovative software solutions<br/>in Visakhapatnam.</p>
-              </div>
-      
-              <div className="footer-links">
-                <h2>Useful Links</h2>
-                <div className="footer-link-columns">
-                  <p className="bubu">Courses</p>
-                  <p className="bubu1">Instructor</p>
-                  <p className="bubu">Registration</p>
-                  <p className="bubu1">Login</p>
-                  <p className="bubu">Contact</p>
-                  <p className="bubu1">About</p>
-                </div>
-              </div>
-      
-              <div className="footer-contact">
-                <Button variant="contained" size="large" id='but'>Contact Us</Button>
-                <p id='pep'>Don’t miss our future updates! Get in touch!</p>
-                <div className="email-subscribe">
-                  <MdEmail className="email-icon" />
-                  <TextField
-                    id="input"
-                    label="Enter Email"
-                    variant="outlined"
-                    slotProps={{ htmlInput: { sx: { color: "white" } } }}
-                  />
-                </div>
-              </div>
-      
-              <div className="footer-socials">
-                 <IconButton onClick={() => window.open('https://facebook.com')} aria-label="Facebook">
-                  <FacebookIcon />
-                </IconButton>
-                <IconButton onClick={() => window.open('https://twitter.com')} aria-label="Twitter">
-                  <TwitterIcon />
-                </IconButton>
-                <IconButton onClick={() => window.open('https://instagram.com')} aria-label="Instagram">
-                  <InstagramIcon />
-                </IconButton>
-                <IconButton onClick={() => window.open('https://youtube.com/')} aria-label="YouTube">
-                  <YouTubeIcon />
-                </IconButton>
-              </div>
-            </div>
-
-
-    </div>
+        {/* Sign Up Form */}
+        {tab === 1 && (
+          <Box className="p-4">
+            <Typography variant="h5" className="mb-4 text-center font-bold">
+              Sign Up
+            </Typography>
+            <TextField
+              label="Username"
+              name="username"
+              fullWidth
+              margin="normal"
+              value={signupData.username}
+              onChange={(e) => handleChange(e, "signup")}
+              error={!!errors.username}
+              helperText={errors.username}
+            />
+            <TextField
+              label="Email"
+              name="email"
+              fullWidth
+              margin="normal"
+              value={signupData.email}
+              onChange={(e) => handleChange(e, "signup")}
+              error={!!errors.email}
+              helperText={errors.email}
+            />
+            <TextField
+              label="Password"
+              name="password"
+              type="password"
+              fullWidth
+              margin="normal"
+              value={signupData.password}
+              onChange={(e) => handleChange(e, "signup")}
+              error={!!errors.password}
+              helperText={errors.password}
+            />
+            <TextField
+              label="Contact Number"
+              name="contact"
+              fullWidth
+              margin="normal"
+              value={signupData.contact}
+              onChange={(e) => handleChange(e, "signup")}
+              error={!!errors.contact}
+              helperText={errors.contact}
+            />
+            <Button
+              variant="contained"
+              color="primary"
+              fullWidth
+              style={{ marginTop: "20px" }}
+              onClick={() => handleSubmit("signup")}
+            >
+              Sign Up
+            </Button>
+            <Typography
+              variant="body2"
+              align="center"
+              style={{ marginTop: "15px" }}
+            >
+              Already have an account?{" "}
+              <Button variant="text" onClick={() => setTab(0)}>
+                Login
+              </Button>
+            </Typography>
+          </Box>
+        )}
+      </Paper>
+    </Container>
   );
 }
