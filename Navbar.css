@@ -1,0 +1,80 @@
+/* AppBar color override */
+#color {
+  color: rgb(8, 161, 250);
+  position: static;
+}
+
+/* Top social bar */
+.topbar {
+  background-color: #213448;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 16px;
+}
+
+.social-icons {
+  display: flex;
+  gap: 10px;
+  margin-left: 100px;
+}
+.social-icons:hover{
+    cursor: pointer;
+    
+}
+
+.navbar {
+  background-color: #1976d2 !important;
+  z-index: 1201;
+}
+
+/* Toolbar and nav layout */
+.navbar-toolbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.nav-link button {
+  color:white;
+  font-weight: 500;
+  padding-bottom: 2px;
+}
+
+.nav-link button:hover {
+  border-bottom: 2px solid white;
+  background-color: transparent;
+}
+
+.search-avatar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.searchbar {
+  color: black;
+  border: solid white;
+  border-radius: 30px;
+  margin-left: 230px;
+}
+.dropdown{
+    color: black;
+}
+
+
+
